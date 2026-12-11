@@ -226,6 +226,16 @@ export const BANK = [
   { id: "s025", text: "Name an astronomer", answers: makeAnswers(["Galileo Galilei", "Nicolaus Copernicus", "Johannes Kepler", "Tycho Brahe", "Edwin Hubble", "Carl Sagan", "Vera Rubin", "Cecilia Payne-Gaposchkin", "Henrietta Swan Leavitt", "Annie Jump Cannon", "Williamina Fleming", "Jocelyn Bell Burnell", "Subrahmanyan Chandrasekhar", "Stephen Hawking", "Katherine Johnson", "Nancy Grace Roman", "Margaret Burbidge", "William Herschel", "Caroline Herschel", "Henrietta Leavitt", "Arthur Eddington", "Georges Lemaître", "Christiaan Huygens", "Giovanni Cassini", "Jan Oort", "Ejnar Hertzsprung", "Harlow Shapley", "Abdus Salam", "Andrea Ghez", "Neil deGrasse Tyson"]) },
   { id: "s026", text: "Name a type of bread", answers: makeAnswers(["sourdough", "baguette", "pita", "brioche", "focaccia", "ciabatta", "naan", "roti", "chapati", "injera", "rye bread", "pumpernickel", "whole wheat bread", "multigrain bread", "cornbread", "soda bread", "Irish brown bread", "Challah", "pretzel", "English muffin", "crumpet", "flatbread", "lavash", "matzo", "arepa", "damper", "paratha", "milk bread", "panettone", "pandoro"]) },
   { id: "s027", text: "Name an occupation", answers: makeAnswers(["teacher", "doctor", "nurse", "engineer", "software developer", "chef", "farmer", "firefighter", "police officer", "paramedic", "architect", "artist", "musician", "actor", "writer", "journalist", "pilot", "mechanic", "electrician", "plumber", "carpenter", "scientist", "librarian", "veterinarian", "dentist", "accountant", "lawyer", "photographer", "athlete", "psychologist"]) },
+  {
+  id: "q-special-001",
+  text: "Krillion, krillion on the wall, who is the chuddiest of them all? (hint: the answer is 'ryland')",
+  answers: [
+    {
+      answer: "ryland",
+      tier: "krillion"
+    }
+  ]
+},
   { id: "s028", text: "Name a percussion or other musical instrument", answers: makeAnswers(["piano", "keyboard", "organ", "guitar", "electric guitar", "bass guitar", "violin", "viola", "cello", "double bass", "harp", "banjo", "mandolin", "ukulele", "sitar", "oud", "koto", "shamisen", "santoor", "accordion", "harmonica", "flute", "clarinet", "oboe", "bassoon", "saxophone", "trumpet", "trombone", "French horn", "tuba"]) },
 ] ;
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
