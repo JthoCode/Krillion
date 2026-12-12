@@ -1,11 +1,50 @@
-// Curated static question bank: 220 prompts, 30 distinct answers per prompt.
+// Expanded static question bank: original prompts plus new categories.
 // Every answer is category-specific; no generated filler or duplicate paraphrase answers.
-const TIER_ORDER = ["plankton", "plankton", "plankton", "plankton", "plankton", "tooclever", "tooclever", "tooclever", "tooclever", "tooclever", "schooler", "schooler", "schooler", "schooler", "schooler", "rare", "rare", "rare", "rare", "rare", "deepcut", "deepcut", "deepcut", "deepcut", "deepcut", "krillion", "krillion", "krillion", "krillion", "krillion"];
-const makeAnswers = (items) => items.map((item, i) => {
-  const answer = typeof item === "string" ? item : item.answer;
-  const aliases = typeof item === "string" ? [] : (item.aliases || []);
-  return { answer, tier: TIER_ORDER[i], ...(aliases.length ? { aliases } : {}) };
-});
+// Answers are sorted from easiest/most familiar to hardest/least familiar.
+// These are player-recognition rarity tiers, not claims about real-world population.
+const COMMON_ANSWERS = new Set(`
+  dog cat horse cow pig sheep goat chicken duck fish shark dolphin whale elephant lion tiger bear monkey rabbit mouse
+  apple banana orange grape strawberry watermelon pizza burger fries chicken rice pasta bread cheese milk egg
+  red blue green yellow black white purple pink orange brown
+  soccer football basketball baseball tennis swimming running
+  United States Canada Mexico Brazil China India Japan France Germany Italy Spain United Kingdom Australia Russia
+  Python Java JavaScript C++ C HTML CSS SQL
+  Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune
+  Africa Asia Europe North America South America Antarctica Australia Pacific Atlantic Indian Arctic
+  pop rock rap hip-hop jazz country classical
+  sun moon star cloud rain snow thunder lightning
+  ` .trim().split(/\s+/));
+const VERY_RARE_ANSWERS = new Set(`
+  axolotl aye-aye kakapo saola vaquita pangolin okapi quokka platypus echidna armadillo anteater wombat
+  tuatara gharial thorny devil marine iguana narwhal dugong beaver
+  Portuguese man o war horseshoe crab moray eel
+  Liechtenstein Andorra San Marino Tuvalu Nauru Palau Kiribati Vanuatu Bhutan Eswatini Lesotho
+  Fortran COBOL Ada Haskell Erlang Elixir OCaml Prolog Lisp Forth Assembly
+  bossa nova Afrobeats post-punk death metal
+  ` .trim().split(/\s+/).map(x => x.toLowerCase()));
+const rarityScore = (answer) => {
+  const key = answer.toLowerCase().trim();
+  if (COMMON_ANSWERS.has(answer) || COMMON_ANSWERS.has(key)) return 0;
+  if (VERY_RARE_ANSWERS.has(key)) return 3;
+  // Less familiar multiword/species-specific answers generally rank above broad names.
+  if (key.split(/\s+/).length >= 3) return 2;
+  return 1;
+};
+const makeAnswers = (items) => {
+  const prepared = items.map((item, index) => ({
+    answer: typeof item === "string" ? item : item.answer,
+    aliases: typeof item === "string" ? [] : (item.aliases || []),
+    originalIndex: index,
+    score: typeof item === "string" ? rarityScore(item) : (item.rarityScore ?? rarityScore(item.answer)),
+  }));
+  // Stable sort preserves the authored order when two answers have similar rarity.
+  prepared.sort((a, b) => a.score - b.score || a.originalIndex - b.originalIndex);
+  return prepared.map((item, i) => {
+    const ratio = prepared.length > 1 ? i / (prepared.length - 1) : 1;
+    const tier = i === prepared.length - 1 ? "krillion" : ratio < 0.17 ? "plankton" : ratio < 0.34 ? "tooclever" : ratio < 0.51 ? "schooler" : ratio < 0.68 ? "rare" : "deepcut";
+    return { answer: item.answer, tier, ...(item.aliases.length ? { aliases: item.aliases } : {}) };
+  });
+};
 export const BANK = [
   { id: "q029-1", text: "Name a mammal", answers: makeAnswers(["African elephant", "Asian elephant", "lion", "tiger", "leopard", "cheetah", "jaguar", "snow leopard", "gray wolf", "red fox", "arctic fox", "brown bear", "polar bear", "giant panda", "red panda", "koala", "kangaroo", "wallaby", "wombat", "sloth", "anteater", "armadillo", "platypus", "echidna", "giraffe", "zebra", "hippopotamus", "rhinoceros", "moose", "beaver"]) },
   { id: "q029-2", text: "Give an example of a mammal", answers: makeAnswers(["African elephant", "Asian elephant", "lion", "tiger", "leopard", "cheetah", "jaguar", "snow leopard", "gray wolf", "red fox", "arctic fox", "brown bear", "polar bear", "giant panda", "red panda", "koala", "kangaroo", "wallaby", "wombat", "sloth", "anteater", "armadillo", "platypus", "echidna", "giraffe", "zebra", "hippopotamus", "rhinoceros", "moose", "beaver"]) },
@@ -226,9 +265,16 @@ export const BANK = [
   { id: "s025", text: "Name an astronomer", answers: makeAnswers(["Galileo Galilei", "Nicolaus Copernicus", "Johannes Kepler", "Tycho Brahe", "Edwin Hubble", "Carl Sagan", "Vera Rubin", "Cecilia Payne-Gaposchkin", "Henrietta Swan Leavitt", "Annie Jump Cannon", "Williamina Fleming", "Jocelyn Bell Burnell", "Subrahmanyan Chandrasekhar", "Stephen Hawking", "Katherine Johnson", "Nancy Grace Roman", "Margaret Burbidge", "William Herschel", "Caroline Herschel", "Henrietta Leavitt", "Arthur Eddington", "Georges Lemaître", "Christiaan Huygens", "Giovanni Cassini", "Jan Oort", "Ejnar Hertzsprung", "Harlow Shapley", "Abdus Salam", "Andrea Ghez", "Neil deGrasse Tyson"]) },
   { id: "s026", text: "Name a type of bread", answers: makeAnswers(["sourdough", "baguette", "pita", "brioche", "focaccia", "ciabatta", "naan", "roti", "chapati", "injera", "rye bread", "pumpernickel", "whole wheat bread", "multigrain bread", "cornbread", "soda bread", "Irish brown bread", "Challah", "pretzel", "English muffin", "crumpet", "flatbread", "lavash", "matzo", "arepa", "damper", "paratha", "milk bread", "panettone", "pandoro"]) },
   { id: "s027", text: "Name an occupation", answers: makeAnswers(["teacher", "doctor", "nurse", "engineer", "software developer", "chef", "farmer", "firefighter", "police officer", "paramedic", "architect", "artist", "musician", "actor", "writer", "journalist", "pilot", "mechanic", "electrician", "plumber", "carpenter", "scientist", "librarian", "veterinarian", "dentist", "accountant", "lawyer", "photographer", "athlete", "psychologist"]) },
+  { id: "s028", text: "Name a percussion or other musical instrument", answers: makeAnswers(["piano", "keyboard", "organ", "guitar", "electric guitar", "bass guitar", "violin", "viola", "cello", "double bass", "harp", "banjo", "mandolin", "ukulele", "sitar", "oud", "koto", "shamisen", "santoor", "accordion", "harmonica", "flute", "clarinet", "oboe", "bassoon", "saxophone", "trumpet", "trombone", "French horn", "tuba"]) },
+  { id: "geo-countries", text: "Name a country", answers: makeAnswers(["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia", "Democratic Republic of the Congo", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"]) },
+  { id: "geo-us-states", text: "Name a U.S. state", answers: makeAnswers(["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"]) },
+  { id: "geo-continents", text: "Name a continent", answers: makeAnswers(["Africa", "Antarctica", "Asia", "Europe", "North America", "South America", "Australia"]) },
+  { id: "geo-oceans", text: "Name an ocean", answers: makeAnswers(["Pacific Ocean", "Atlantic Ocean", "Indian Ocean", "Southern Ocean", "Arctic Ocean"]) },
+  { id: "science-planets", text: "Name a planet in our solar system", answers: makeAnswers(["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]) },
+  { id: "tech-languages", text: "Name a programming language", answers: makeAnswers(["Python", "JavaScript", "TypeScript", "Java", "C", "C++", "C#", "Go", "Rust", "Ruby", "PHP", "Swift", "Kotlin", "Dart", "R", "MATLAB", "Perl", "Lua", "Haskell", "Scala", "Elixir", "Erlang", "Clojure", "F#", "OCaml", "Objective-C", "Assembly", "Fortran", "COBOL", "Bash", "PowerShell", "SQL", "HTML", "CSS", "Solidity", "Julia", "Groovy", "Visual Basic", "Delphi", "Scratch", "Pascal", "Prolog"]) }
   {
   id: "q-special-001",
-  text: "Krillion, krillion on the wall, who is the chuddiest of them all? (hint: the answer is 'ryland')",
+  text: "Who is the biggest chud? (hint: the answer is 'ryland')",
   answers: [
     {
       answer: "ryland",
@@ -236,7 +282,6 @@ export const BANK = [
     }
   ]
 },
-  { id: "s028", text: "Name a percussion or other musical instrument", answers: makeAnswers(["piano", "keyboard", "organ", "guitar", "electric guitar", "bass guitar", "violin", "viola", "cello", "double bass", "harp", "banjo", "mandolin", "ukulele", "sitar", "oud", "koto", "shamisen", "santoor", "accordion", "harmonica", "flute", "clarinet", "oboe", "bassoon", "saxophone", "trumpet", "trombone", "French horn", "tuba"]) },
 ] ;
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 function rng(seed){let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
