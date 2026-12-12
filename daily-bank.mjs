@@ -271,7 +271,7 @@ export const BANK = [
   { id: "geo-continents", text: "Name a continent", answers: makeAnswers(["Africa", "Antarctica", "Asia", "Europe", "North America", "South America", "Australia"]) },
   { id: "geo-oceans", text: "Name an ocean", answers: makeAnswers(["Pacific Ocean", "Atlantic Ocean", "Indian Ocean", "Southern Ocean", "Arctic Ocean"]) },
   { id: "science-planets", text: "Name a planet in our solar system", answers: makeAnswers(["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]) },
-  { id: "tech-languages", text: "Name a programming language", answers: makeAnswers(["Python", "JavaScript", "TypeScript", "Java", "C", "C++", "C#", "Go", "Rust", "Ruby", "PHP", "Swift", "Kotlin", "Dart", "R", "MATLAB", "Perl", "Lua", "Haskell", "Scala", "Elixir", "Erlang", "Clojure", "F#", "OCaml", "Objective-C", "Assembly", "Fortran", "COBOL", "Bash", "PowerShell", "SQL", "HTML", "CSS", "Solidity", "Julia", "Groovy", "Visual Basic", "Delphi", "Scratch", "Pascal", "Prolog"]) }
+  { id: "tech-languages", text: "Name a programming language", answers: makeAnswers(["Python", "JavaScript", "TypeScript", "Java", "C", "C++", "C#", "Go", "Rust", "Ruby", "PHP", "Swift", "Kotlin", "Dart", "R", "MATLAB", "Perl", "Lua", "Haskell", "Scala", "Elixir", "Erlang", "Clojure", "F#", "OCaml", "Objective-C", "Assembly", "Fortran", "COBOL", "Bash", "PowerShell", "SQL", "HTML", "CSS", "Solidity", "Julia", "Groovy", "Visual Basic", "Delphi", "Scratch", "Pascal", "Prolog"]) },
   {
   id: "q-special-001",
   text: "Who is the biggest chud? (hint: the answer is 'ryland')",
